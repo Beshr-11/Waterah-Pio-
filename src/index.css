@@ -1,0 +1,137 @@
+@import "tailwindcss";
+@import "tailwindcss/utilities" layer(utilities);
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Keyframes and root styles remain the same */
+@keyframes waveAnimation {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes driftAnimation {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(15vw, -20vh) rotate(72deg); }
+  40% { transform: translate(-25vw, 10vh) rotate(144deg); }
+  60% { transform: translate(20vw, 25vh) rotate(216deg); }
+  80% { transform: translate(-10vw, -15vh) rotate(288deg); }
+  100% { transform: translate(0, 0) rotate(360deg); }
+}
+
+:root {
+  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color-scheme: light dark;
+  color: rgba(255, 255, 255, 0.87);
+  background-color: #242424;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+/*
+ * =========================================================================
+ * .glass-card STYLES - FINAL PRODUCTION FIX
+ * =========================================================================
+ *
+ * THE FIX: We are isolating the entire glass effect (background, border, blur)
+ * into a `::before` pseudo-element.
+ *
+ * WHY IT WORKS:
+ * 1.  **Stacking Context:** The pseudo-element is positioned absolutely to fill the
+ * entire card. By giving it `z-index: -1`, we place it *behind* the card's
+ * actual content (the children).
+ * 2.  **No Conflicts:** The main `.glass-card` div no longer has any background or filter
+ * properties. Its only jobs are to define the shape and act as a positioning
+ * container for the pseudo-element and the children.
+ * 3.  **Correct Filtering:** The `backdrop-filter` on the pseudo-element now correctly
+ * "looks through" its own semi-transparent background to blur what's behind the
+ * *entire card* (the animated background), without affecting the children which
+ * are stacked on top of it. This structure is very robust and resists build
+ * optimization issues.
+*/
+
+/* The main container: defines shape and positioning context. */
+.glass-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  /* `isolation: isolate` creates a new stacking context which ensures
+     the pseudo-element with z-index: -1 is contained correctly. */
+  isolation: isolate;
+}
+
+/* The pseudo-element: creates the entire visual effect. */
+.glass-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1; /* CRITICAL: Places the effect behind the content */
+  
+  border-radius: inherit; /* Inherit border-radius from the parent */
+  border: 1px solid rgba(150, 150, 150, 0.4);
+
+  /* Light mode styles */
+  background-image: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.3),
+    rgba(60, 139, 181, 0.1)
+  );
+  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+}
+
+/* Dark mode styles for the pseudo-element */
+.dark .glass-card::before {
+  border-color: rgba(255, 255, 255, 0.1);
+  background-image: linear-gradient(
+    135deg,
+    rgba(27, 39, 53, 0.2),
+    rgba(55, 115, 135, 0.2)
+  );
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* Conditionally apply the blur effect to the pseudo-element */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .glass-card::before {
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+}
+
+/* --- Glossy Border Highlight (now using ::after) --- */
+/* We use `::after` so it doesn't conflict with the `::before` element used for the main effect. */
+.glass-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.6),
+    transparent
+  );
+  opacity: 0.7;
+}
+
+.dark .glass-card::after {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+}
+
